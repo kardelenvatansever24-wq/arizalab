@@ -1,7 +1,6 @@
 // ayarlar.js — Uygulamanın ayarları
 const AYAR = {
-  DB_URL: "https://agprog-241903052-default-rtdb.europe-west1.firebasedatabase.app/
-",
+  DB_URL: "https://agprog-241903052-default-rtdb.europe-west1.firebasedatabase.app/",
   API_KEY: "",
   ZAMAN_ASIMI_MS: 4000,
   DENEME_SAYISI: 3,
