@@ -25,8 +25,7 @@ async function adresYap(yol) {
   return `${AYAR.DB_URL}/${yol}.json`;
 }
 
-// -------------------------------------------------------- B1: tek kapı
-// ------------------------------------------------- B9: tek kapı (tekrar denemeli)
+// --------------------------------------------- B9: tek kapı (tekrar denemeli)
 async function istekGonder(yontem, yol, veri) {
   const adres = await adresYap(yol);
   const secenek = { method: yontem, headers: { "Content-Type": "application/json" } };
@@ -52,13 +51,12 @@ async function istekGonder(yontem, yol, veri) {
       clearTimeout(saat);
     }
     console.warn(`${yontem} ${yol}: deneme ${deneme}/${AYAR.DENEME_SAYISI} başarısız — ${sonHata}`);
-    if (deneme < AYAR.DENEME_SAYISI) await bekle(AYAR.BEKLEME_MS * 2 ** (deneme - 1));
+    if (deneme < AYAR.DENEME_SAYISI) await bekle(AYAR.BEKLE_MS * 2 ** (deneme - 1));
   }
   throw new BulutaUlasilamadi(`${AYAR.DENEME_SAYISI} denemede de cevap alınamadı: ${sonHata}`);
 }
 
-
-// ------------------------------------------------------- B2-B5: CRUD
+// ------------------------------------------------------- B2-B5 & B10: CRUD
 async function arizaBildir(lab, cihaz, aciklama) {
   const kimlik = "ariza-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12);
   const kayit = { lab, cihaz, aciklama, durum: "acik", zaman: new Date().toISOString() };
@@ -66,4 +64,14 @@ async function arizaBildir(lab, cihaz, aciklama) {
   return kimlik;
 }
 
+async function arizalariListele() {
+  return (await istekGonder("GET", AYAR.DUGUM)) || {};
+}
 
+async function durumGuncelle(kimlik, durum) {
+  return istekGonder("PATCH", `${AYAR.DUGUM}/${kimlik}`, { durum });
+}
+
+async function arizaSil(kimlik) {
+  await istekGonder("DELETE", `${AYAR.DUGUM}/${kimlik}`);
+}
